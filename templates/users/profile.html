@@ -1,0 +1,15 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Profile | OpportunityHub{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto rounded-xl bg-white border border-slate-200 p-6">
+    <h1 class="text-2xl font-bold mb-4">My Profile</h1>
+    <p class="text-slate-600 mb-6">Keep your personal details updated for personalized opportunity tracking.</p>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="rounded-lg bg-blue-600 text-white px-4 py-2 font-semibold">Save Profile</button>
+    </form>
+</section>
+{% endblock %}

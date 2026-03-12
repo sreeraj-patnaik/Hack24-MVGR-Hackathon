@@ -1,0 +1,21 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Sign Up | OpportunityHub{% endblock %}
+
+{% block content %}
+<section class="max-w-md mx-auto rounded-xl bg-white border border-slate-200 p-6">
+    <h1 class="text-2xl font-bold mb-4">Create Account</h1>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<p class="text-sm text-red-600">{{ field.errors|striptags }}</p>{% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="w-full rounded-lg bg-blue-600 text-white py-2 font-semibold">Sign Up</button>
+    </form>
+    <p class="text-sm text-slate-600 mt-4">Already have an account? <a href="{% url 'signin' %}" class="text-blue-700">Sign in</a></p>
+</section>
+{% endblock %}

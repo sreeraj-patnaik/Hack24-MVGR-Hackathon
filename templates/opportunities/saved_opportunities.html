@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load opportunity_extras %}
+
+{% block title %}Saved Opportunities | OpportunityHub{% endblock %}
+
+{% block content %}
+<section>
+    <h1 class="text-2xl font-bold mb-5">Saved Opportunities</h1>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for opportunity in opportunities %}
+            <article class="rounded-xl bg-white border border-slate-200 p-5">
+                <p class="text-xs uppercase tracking-wide text-slate-500 mb-1">{{ opportunity.category }}</p>
+                <h2 class="font-semibold text-lg">{{ opportunity.company }}</h2>
+                <p class="text-slate-600 mb-2">{{ opportunity.role }}</p>
+                <p class="text-sm text-slate-500 mb-3">{{ opportunity.summary|default:opportunity.description|truncatechars:100 }}</p>
+                <span class="text-xs px-2 py-1 rounded-full {{ opportunity|deadline_badge_class }}">{{ opportunity|days_until }}</span>
+                <div class="mt-4">
+                    <a href="{% url 'opportunity_detail' opportunity.pk %}" class="text-blue-700 text-sm font-medium">View details</a>
+                </div>
+            </article>
+        {% empty %}
+            <p class="text-slate-600">No saved opportunities yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

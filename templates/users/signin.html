@@ -1,0 +1,23 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Sign In | OpportunityHub{% endblock %}
+
+{% block content %}
+<section class="max-w-md mx-auto rounded-xl bg-white border border-slate-200 p-6">
+    <h1 class="text-2xl font-bold mb-4">Sign In</h1>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="block text-sm font-medium mb-1">Username</label>
+            {{ form.username }}
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Password</label>
+            {{ form.password }}
+        </div>
+        {% if form.errors %}<p class="text-sm text-red-600">Invalid username or password.</p>{% endif %}
+        <button type="submit" class="w-full rounded-lg bg-blue-600 text-white py-2 font-semibold">Sign In</button>
+    </form>
+    <p class="text-sm text-slate-600 mt-4">No account? <a href="{% url 'signup' %}" class="text-blue-700">Create one</a></p>
+</section>
+{% endblock %}

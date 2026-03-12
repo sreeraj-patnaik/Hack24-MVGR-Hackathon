@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load opportunity_extras %}
+
+{% block title %}Dashboard | OpportunityHub{% endblock %}
+
+{% block content %}
+<section class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+        <h1 class="text-2xl font-bold mb-2">Opportunity Dashboard</h1>
+        <p class="text-slate-600">Search deeply, filter quickly, and track upcoming deadlines.</p>
+    </div>
+    <a href="{% url 'submit_opportunity' %}" class="rounded-lg bg-slate-900 text-white px-4 py-2 text-sm font-semibold">+ Add Opportunity</a>
+</section>
+
+<form method="get" class="rounded-xl bg-white border border-slate-200 p-4 mb-6 grid lg:grid-cols-6 md:grid-cols-3 gap-3 items-end">
+    <div class="lg:col-span-2">
+        <label class="block text-xs text-slate-500 mb-1">Search</label>
+        <input type="text" name="q" value="{{ search_query }}" placeholder="company, role, summary, eligibility" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+    </div>
+    <div>
+        <label class="block text-xs text-slate-500 mb-1">Category</label>
+        <select name="category" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+            <option value="all">All Categories</option>
+            {% for value, label in category_choices %}
+                <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="block text-xs text-slate-500 mb-1">Status</label>
+        <select name="status" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+            <option value="all">All Statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="block text-xs text-slate-500 mb-1">Deadline From</label>
+        <input type="date" name="from" value="{{ deadline_from }}" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+    </div>
+    <div>
+        <label class="block text-xs text-slate-500 mb-1">Deadline To</label>
+        <input type="date" name="to" value="{{ deadline_to }}" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+    </div>
+    <div>
+        <label class="block text-xs text-slate-500 mb-1">Sort</label>
+        <select name="sort" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+            <option value="deadline_asc" {% if sort == 'deadline_asc' %}selected{% endif %}>Deadline: Soonest</option>
+            <option value="deadline_desc" {% if sort == 'deadline_desc' %}selected{% endif %}>Deadline: Latest</option>
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="company" {% if sort == 'company' %}selected{% endif %}>Company A-Z</option>
+        </select>
+    </div>
+    <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="saved" value="1" {% if saved_only %}checked{% endif %} class="rounded border-slate-300" />
+        Saved only
+    </label>
+    <div class="lg:col-span-6 flex gap-2">
+        <button type="submit" class="rounded-lg bg-blue-600 text-white px-4 py-2 font-semibold">Apply</button>
+        <a href="{% url 'dashboard' %}" class="rounded-lg border border-slate-300 px-4 py-2">Reset</a>
+    </div>
+</form>
+
+<section class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for opportunity in opportunities %}
+        <article class="rounded-xl bg-white border border-slate-200 p-5 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <p class="text-xs uppercase tracking-wide text-slate-500">{{ opportunity.category }}</p>
+                    <h2 class="font-semibold text-lg">{{ opportunity.company }}</h2>
+                    <p class="text-slate-600">{{ opportunity.role }}</p>
+                </div>
+                <span class="text-xs px-2 py-1 rounded-full {{ opportunity|deadline_badge_class }}">{{ opportunity|days_until }}</span>
+            </div>
+            <p class="text-sm text-slate-600">{{ opportunity.summary|default:opportunity.description|truncatechars:130 }}</p>
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-slate-500">{{ opportunity.get_status_display }}</span>
+                {% if opportunity.duplicate_count %}<span class="text-amber-700">Merged {{ opportunity.duplicate_count }}</span>{% endif %}
+            </div>
+            <div class="flex items-center justify-between">
+                <a href="{% url 'opportunity_detail' opportunity.pk %}" class="text-blue-700 font-medium text-sm">View details</a>
+                <a href="{% url 'toggle_saved' opportunity.pk %}" class="text-sm {% if opportunity.is_saved %}text-yellow-600{% else %}text-slate-500{% endif %}">
+                    {% if opportunity.is_saved %}Bookmarked{% else %}Bookmark{% endif %}
+                </a>
+            </div>
+        </article>
+    {% empty %}
+        <p class="text-slate-600">No opportunities found for current filters.</p>
+    {% endfor %}
+</section>
+{% endblock %}

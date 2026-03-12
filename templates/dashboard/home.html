@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Home | OpportunityHub{% endblock %}
+
+{% block content %}
+<section class="rounded-2xl bg-gradient-to-r from-slate-900 via-blue-900 to-cyan-700 text-white p-8 md:p-12 mb-8">
+    <h1 class="text-3xl md:text-4xl font-bold mb-3">Capture and prioritize every opportunity deadline</h1>
+    <p class="text-cyan-100 max-w-3xl mb-6">Paste WhatsApp/email messages, extract details with AI, detect duplicates, and track your applications with notes and timeline visibility.</p>
+    <div class="flex flex-wrap gap-3">
+        <a href="{% url 'submit_opportunity' %}" class="px-5 py-2.5 rounded-lg bg-white text-blue-800 font-semibold">Submit Message</a>
+        <a href="{% url 'dashboard' %}" class="px-5 py-2.5 rounded-lg border border-white/70 text-white font-semibold">Open Dashboard</a>
+        <a href="{% url 'timeline' %}" class="px-5 py-2.5 rounded-lg border border-white/70 text-white font-semibold">View Timeline</a>
+    </div>
+</section>
+
+<section class="grid md:grid-cols-4 gap-4 mb-8">
+    <div class="rounded-xl bg-white border border-slate-200 p-5"><p class="text-sm text-slate-500">Total</p><p class="text-2xl font-bold">{{ total_count }}</p></div>
+    <div class="rounded-xl bg-white border border-slate-200 p-5"><p class="text-sm text-slate-500">Saved</p><p class="text-2xl font-bold">{{ saved_count }}</p></div>
+    <div class="rounded-xl bg-white border border-slate-200 p-5"><p class="text-sm text-slate-500">Applied</p><p class="text-2xl font-bold">{{ applied_count }}</p></div>
+    <div class="rounded-xl bg-white border border-slate-200 p-5"><p class="text-sm text-slate-500">Upcoming</p><p class="text-2xl font-bold">{{ upcoming_count }}</p></div>
+</section>
+
+<section>
+    <h2 class="text-xl font-semibold mb-4">Latest Opportunities</h2>
+    <div class="grid md:grid-cols-3 gap-4">
+        {% for opportunity in latest_opportunities %}
+            <a href="{% url 'opportunity_detail' opportunity.pk %}" class="block rounded-xl bg-white border border-slate-200 p-5 hover:shadow-md transition">
+                <p class="text-xs uppercase tracking-wide text-slate-500 mb-1">{{ opportunity.category }}</p>
+                <h3 class="font-semibold text-lg">{{ opportunity.company }}</h3>
+                <p class="text-slate-600">{{ opportunity.role }}</p>
+                <p class="text-sm text-slate-500 mt-2">{{ opportunity.summary|default:"No summary available"|truncatechars:120 }}</p>
+            </a>
+        {% empty %}
+            <p class="text-slate-600">No opportunities yet. Submit one to get started.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
